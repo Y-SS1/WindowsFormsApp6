@@ -73,12 +73,34 @@ namespace WindowsFormsApp6.BLL
                 体积_m3_ = i.Volume,
                 i.Weight,
                 重量_kg_ = i.Weight,
-                InboundDate = i.InboundDate.ToString("yyyy-MM-dd"),
-                ExpiryDate = i.ExpiryDate.HasValue ? i.ExpiryDate.Value.ToString("yyyy-MM-dd") : "",
+                InboundDate = i.InboundDate,
+                ExpiryDate = i.ExpiryDate,
                 i.BatchNumber,
                 LocationCode = i.Location.LocationCode,
                 ZoneName = i.Location.Zone.ZoneName,
                 Unit = i.Product.Unit
+            })
+            .AsEnumerable()
+            .Select(i => new
+            {
+                i.InventoryId,
+                i.ProductId,
+                i.ProductCode,
+                i.ProductName,
+                i.BarCode,
+                i.CategoryName,
+                i.Quantity,
+                i.库存数量,
+                i.Volume,
+                i.体积_m3_,
+                i.Weight,
+                i.重量_kg_,
+                InboundDate = i.InboundDate.ToString("yyyy-MM-dd"),
+                ExpiryDate = i.ExpiryDate.HasValue ? i.ExpiryDate.Value.ToString("yyyy-MM-dd") : "",
+                i.BatchNumber,
+                i.LocationCode,
+                i.ZoneName,
+                i.Unit
             })
             .ToList<dynamic>();
 
@@ -138,13 +160,34 @@ namespace WindowsFormsApp6.BLL
                 l.MaxWeight,
                 l.CurrentVolume,
                 l.CurrentWeight,
-                OccupiedVolumePercent = l.MaxVolume > 0 ? (l.CurrentVolume / l.MaxVolume * 100).ToString("F2") + "%" : "0%",
-                OccupiedWeightPercent = l.MaxWeight > 0 ? (l.CurrentWeight / l.MaxWeight * 100).ToString("F2") + "%" : "0%",
+                OccupiedVolumePercent = l.MaxVolume,
+                OccupiedWeightPercent = l.MaxWeight,
                 InventoryCount = l.Inventories.Count,
                 IsEmpty = l.IsEmpty,
                 IsLocked = l.IsLocked,
+                OccupiedStatus = l.IsEmpty,
+                HasVolume = l.MaxVolume > 0,
+                HasWeight = l.MaxWeight > 0
+            })
+            .AsEnumerable()
+            .Select(l => new
+            {
+                l.LocationId,
+                l.LocationCode,
+                l.ZoneCode,
+                l.ZoneName,
+                l.MaxVolume,
+                l.MaxWeight,
+                l.CurrentVolume,
+                l.CurrentWeight,
+                OccupiedVolumePercent = l.HasVolume ? (l.CurrentVolume / l.MaxVolume * 100).ToString("F2") + "%" : "0%",
+                OccupiedWeightPercent = l.HasWeight ? (l.CurrentWeight / l.MaxWeight * 100).ToString("F2") + "%" : "0%",
+                l.InventoryCount,
+                l.IsEmpty,
+                l.IsLocked,
                 OccupiedStatus = l.IsEmpty ? "空闲" : l.IsLocked ? "锁定" : "占用"
-            }).ToList<dynamic>();
+            })
+            .ToList<dynamic>();
         }
 
         /// <summary>
@@ -190,6 +233,7 @@ namespace WindowsFormsApp6.BLL
 
             return inboundDetails.Concat(outboundDetails)
                 .OrderByDescending(x => x.OperationTime)
+                .AsEnumerable()
                 .Select(x => new
                 {
                     x.OperationType,
@@ -365,6 +409,22 @@ namespace WindowsFormsApp6.BLL
                     LocationCode = i.Location.LocationCode,
                     i.Quantity,
                     Unit = i.Product.Unit,
+                    i.Volume,
+                    i.Weight,
+                    InboundDate = i.InboundDate,
+                    ExpiryDate = i.ExpiryDate,
+                    i.BatchNumber
+                })
+                .AsEnumerable()
+                .Select(i => new
+                {
+                    i.InventoryId,
+                    i.ProductCode,
+                    i.ProductName,
+                    i.CategoryName,
+                    i.LocationCode,
+                    i.Quantity,
+                    i.Unit,
                     i.Volume,
                     i.Weight,
                     InboundDate = i.InboundDate.ToString("yyyy-MM-dd"),
